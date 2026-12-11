@@ -6,7 +6,7 @@ on:
 
 jobs:
   ci:
-    uses: AutomationDojo/reusable-cicd/.github/workflows/node-build-and-test-pr.yml@2983ecf3336c4eadc3178c10996e7fd1f0758ade # v1.16.1
+    uses: AutomationDojo/reusable-cicd/.github/workflows/node-build-and-test-pr.yml@af9a9b4ca928d4624d53bccc0709e7dd7a3d12cf # v1.17.0
     with:
       node-version: "26"
       build-cmd: npm test && npm run build
