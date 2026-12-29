@@ -53,3 +53,26 @@ test("resolves card links from responses received before content.js starts", asy
   expect(card.getAttribute("href")).toBe(EXPANDED);
   expect(card.dataset.urlCleanerDone).toBe("1");
 });
+
+test("resolves shortened Community Note links from the full note text", async () => {
+  const ref = { __typename: "TimelineUrl", url: TCO };
+  const shortened = "example.com/art\u2026";
+  window.fetch = vi.fn(async () => Response.json({
+    birdwatch_pivot: {
+      note: { summary: { text: `See ${EXPANDED}`, entities: [{ from_index: 4, to_index: 4 + EXPANDED.length, ref }] } },
+      subtitle: { text: `See ${shortened}`, entities: [{ from_index: 4, to_index: 4 + shortened.length, ref }] },
+    },
+  }));
+  runScripts("intercept.js");
+  await window.fetch("https://api.x.com/graphql/abc/TweetDetail");
+  await new Promise((resolve) => setTimeout(resolve));
+
+  const link = document.createElement("a");
+  link.href = TCO;
+  link.innerText = shortened;
+  document.body.appendChild(link);
+  runScripts("lib/settings.js", "lib/strip-tracking.js", "lib/unresolved-warning.js", "content.js");
+
+  expect(link.getAttribute("href")).toBe(EXPANDED);
+  expect(link.dataset.urlCleanerDone).toBe("1");
+});
