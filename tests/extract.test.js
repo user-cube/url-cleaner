@@ -77,3 +77,42 @@ describe("walkAndExtract", () => {
     expect(onFound).toHaveBeenCalledWith("https://t.co/deep1", "https://deep-real.com");
   });
 });
+
+describe("walkAndExtract on Community Notes", () => {
+  const URL_ = "https://en.wikipedia.org/wiki/Browser_hijacking";
+  const note = (text, from_index, to_index) => ({
+    summary: {
+      text,
+      entities: [{ from_index, to_index, ref: { __typename: "TimelineUrl", url: "https://t.co/note" } }],
+    },
+  });
+
+  it("reads the URL from the full note text", () => {
+    const onFound = vi.fn();
+    walkAndExtract(note(`See: ${URL_}\n`, 5, 5 + URL_.length), onFound);
+    expect(onFound.mock.calls).toEqual([["https://t.co/note", URL_]]);
+  });
+
+  it("accepts camelCase indices", () => {
+    const onFound = vi.fn();
+    const ref = { type: "TimelineUrl", url: "https://t.co/note" };
+    walkAndExtract({ text: URL_, entities: [{ fromIndex: 0, toIndex: URL_.length, ref }] }, onFound);
+    expect(onFound.mock.calls).toEqual([["https://t.co/note", URL_]]);
+  });
+
+  it("handles emoji before the URL, counted as code points or UTF-16 units", () => {
+    for (const offset of [2, 3]) {
+      const onFound = vi.fn();
+      walkAndExtract(note(`\u{1F600} ${URL_} more`, offset, offset + URL_.length), onFound);
+      expect(onFound.mock.calls).toEqual([["https://t.co/note", URL_]]);
+    }
+  });
+
+  it("ignores text shortened for display", () => {
+    const onFound = vi.fn();
+    for (const text of ["en.wikipedia.org/wiki/Browser_h\u2026", "https://en.wikipedia.org/wiki/Browser_h\u2026"]) {
+      walkAndExtract(note(text, 0, text.length), onFound);
+    }
+    expect(onFound).not.toHaveBeenCalled();
+  });
+});

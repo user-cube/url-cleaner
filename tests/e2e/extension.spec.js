@@ -59,4 +59,17 @@ test.describe("URL Cleaner extension", () => {
       }
     });
   }
+
+  test("resolves links in Community Notes", async () => {
+    const page = await context.newPage();
+    await page.goto("https://x.com/addyosmani/status/2137782466043654191", { waitUntil: "domcontentloaded" });
+
+    const link = page.locator("a", { hasText: "en.wikipedia.org/wiki/Sony_BMG_" }).first();
+    await expect(link).toHaveAttribute(
+      "href",
+      "https://en.wikipedia.org/wiki/Sony_BMG_copy_protection_rootkit_scandal",
+      { timeout: 15000 },
+    );
+    await expect(page.locator('a[data-url-cleaner-done="pending"]')).toHaveCount(0);
+  });
 });

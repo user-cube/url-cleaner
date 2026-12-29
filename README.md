@@ -15,7 +15,7 @@ This extension intercepts Twitter's own API responses to extract the real destin
 ## Features
 
 - Works on `twitter.com` and `x.com`, including incognito mode
-- Handles both inline tweet links and card preview links
+- Handles inline tweet links, card preview links and links in Community Notes
 - Updates dynamically as you scroll and new tweets load
 - **Tooltip on hover** — shows the real destination URL when hovering over a resolved link
 - **Visual indicator** — a subtle `✓` mark on resolved links so you know they're safe to click
@@ -30,7 +30,7 @@ This extension intercepts Twitter's own API responses to extract the real destin
 
 Two content scripts work together:
 
-- **`intercept.js`** — runs at `document_start` in the page's JS context (`MAIN` world), overrides `window.fetch` and `XMLHttpRequest` to intercept Twitter's GraphQL API responses and extract `t.co → expanded_url` mappings. Fires `CustomEvent`s to notify the isolated world.
+- **`intercept.js`** — runs at `document_start` in the page's JS context (`MAIN` world), overrides `window.fetch` and `XMLHttpRequest` to intercept Twitter's GraphQL API responses and extract `t.co → expanded_url` mappings. Community Notes carry no `expanded_url`, so their URLs are read from the full note text in the same responses. Fires `CustomEvent`s to notify the isolated world.
 - **`content.js`** — runs at `document_idle` in the isolated world, rewrites `t.co` hrefs in the DOM. For inline text links, the URL is recovered directly from the visible link text. For card preview links, it uses the mappings received from `intercept.js`. Uses a `MutationObserver` to handle tweets loaded dynamically as you scroll.
 
 This approach works entirely offline with respect to `t.co` — no outbound requests are made to the blocked domain.
