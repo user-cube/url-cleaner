@@ -4,6 +4,13 @@
 
 * fix manifest for firefox ([a9adc9f](https://github.com/user-cube/url-cleaner/commit/a9adc9fb540fbf9d81acecd0b94e5d86281cf45e))
 
+## [1.1.4](https://github.com/user-cube/url-cleaner/compare/v1.1.3...v1.1.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* resolve links in Community Notes ([#52](https://github.com/user-cube/url-cleaner/issues/52)) ([147a41e](https://github.com/user-cube/url-cleaner/commit/147a41e0cd4aed661bcd17286fe3211782c2ee50))
+
 ## [1.1.3](https://github.com/user-cube/url-cleaner/compare/v1.1.2...v1.1.3) (2026-11-18)
 
 
